@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Instagram Reels Scalable Experiment Matrix</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            background-color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 450px;
+            max-height: 850px;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+            border-radius: 0;
+        }
+
+        @media (min-width: 450px) {
+            .phone-container {
+                border-radius: 16px;
+                border: 8px solid #222;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            }
+        }
+
+        .reels-feed {
+            width: 100%;
+            height: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .reels-feed::-webkit-scrollbar {
+            display: none;
+        }
+
+        .reel-slide {
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            position: relative;
+            background: #111;
+        }
+
+        .reel-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .instagram-ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.6) 100%);
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 22px;
+            padding-top: 10px;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .bottom-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .reel-details {
+            color: white;
+            max-width: 75%;
+            margin-bottom: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #bbb;
+            margin-right: 10px;
+            border: 1px solid white;
+        }
+
+        .username {
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .caption {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .action-sidebar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            gap: 18px;
+            margin-bottom: 10px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .icon {
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .count {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .overlay-start-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .start-btn {
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .admin-dashboard {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            color: #fff;
+            z-index: 100;
+            padding: 20px;
+            overflow-y: auto;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .admin-title {
+            font-size: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-admin {
+            background: #ff3b30;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .metric-card {
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .metric-val {
+            font-family: monospace;
+            color: #34c759;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        .log-box {
+            background: #000;
+            font-family: monospace;
+            font-size: 11px;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            color: #adff2f;
+        }
+
+        .clear-btn {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <!-- Admin Dashboard Panel -->
+        <div class="admin-dashboard" id="adminPanel">
+            <div class="admin-title">
+                <span>📊 Analytics Dashboard</span>
+                <button class="close-admin" onclick="toggleAdminPanel()">Exit</button>
+            </div>
+            <div class="metric-card">
+                <div>Total Session Duration:</div>
+                <div class="metric-val" id="totalSessionTime">0.0s</div>
+            </div>
+            <div class="metric-card">
+                <div>Scroll Count:</div>
+                <div class="metric-val" id="totalScrolls">0</div>
+            </div>
+            <div class="metric-card">
+                <div>Time Per Video Status:</div>
+                <div id="videoBreakdown" style="margin-top: 8px; font-size: 13px; font-family: monospace;"></div>
+            </div>
+            <div class="metric-card">
+                <div>Audit Log:</div>
+                <div class="log-box" id="auditTrail"></div>
+            </div>
+            <button class="clear-btn" onclick="clearCollectedData()">Reset Session Data</button>
+        </div>
+
+        <!-- Start Modal -->
+        <div class="overlay-start-modal" id="startModal">
+            <h2>Reels Experiment Simulator</h2>
+            <p style="font-size: 14px; margin-top: 10px; color: #aaa;">Click to launch the simulator interface.</p>
+            <button class="start-btn" onclick="initializeExperiment()">Start Session</button>
+        </div>
+
+        <!-- MAIN INTERACTIVE REELS FEED -->
+        <div class="reels-feed" id="reelsFeed">
+            
+            <!-- VIDEO CONTAINER SLOT 1 -->
+            <div class="reel-slide" data-id="Video_01">
+                <video class="reel-video" loop playsinline src="reelSample1.mp4"></video>
+                <div class="instagram-ui-layer">
+                    <div class="top-header" onclick="registerAdminTap()"><span>Reels</span><span>📷</span></div>
+                    <div class="bottom-content">
+                        <div class="reel-details">
+                            <div class="user-profile"><div class="avatar"></div><span class="username">user_alpha</span></div>
+                            <p class="caption">This is video entry number one. #experiment</p>
+                        </div>
+                        <div class="action-sidebar">
+                            <div class="action-item"><span class="icon">❤️</span><span class="count">12.4K</span></div>
+                            <div class="action-item"><span class="icon">💬</span><span class="count">142</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIDEO CONTAINER SLOT 2 -->
+            <div class="reel-slide" data-id="Video_02">
+                <video class="reel-video" loop playsinline src="reelSample2.mp4"></video>
+                <div class="instagram-ui-layer">
+                    <div class="top-header" onclick="registerAdminTap()"><span>Reels</span><span>📷</span></div>
+                    <div class="bottom-content">
+                        <div class="reel-details">
+                            <div class="user-profile"><div class="avatar"></div><span class="username">user_beta</span></div>
+                            <p class="caption">This is video entry number two. #stimulus</p>
+                        </div>
+                        <div class="action-sidebar">
+                            <div class="action-item"><span class="icon">❤️</span><span class="count">8,910</span></div>
+                            <div class="action-item"><span class="icon">💬</span><span class="count">94</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIDEO CONTAINER SLOT 3 -->
+            <div class="reel-slide" data-id="Video_03">
+                <video class="reel-video" loop playsinline src="reelSample3.mp4"></video>
+                <div class="instagram-ui-layer">
+                    <div class="top-header" onclick="registerAdminTap()"><span>Reels</span><span>📷</span></div>
+                    <div class="bottom-content">
+                        <div class="reel-details">
+                            <div class="user-profile"><div class="avatar"></div><span class="username">user_gamma</span></div>
+                            <p class="caption">This is video entry number three. Customise this caption freely.</p>
+                        </div>
+                        <div class="action-sidebar">
+                            <div class="action-item"><span class="icon">❤️</span><span class="count">4,200</span></div>
+                            <div class="action-item"><span class="icon">💬</span><span class="count">31</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ⚠️ TO ADD MORE VIDEOS: COPY FROM HERE TO THE END OF THIS BLOCK AND PASTE DIRECTLY BELOW THIS LINE -->
+		<!-- VIDEO CONTAINER SLOT 4 -->
+            <div class="reel-slide" data-id="Video_04">
+                <video class="reel-video" loop playsinline src="reelSample4.mp4"></video>
+                <div class="instagram-ui-layer">
+                    <div class="top-header" onclick="registerAdminTap()"><span>Reels</span><span>📷</span></div>
+                    <div class="bottom-content">
+                        <div class="reel-details">
+                            <div class="user-profile"><div class="avatar"></div><span class="username">user_gamma</span></div>
+                            <p class="caption">This is video entry number three. Customise this caption freely.</p>
+                        </div>
+                        <div class="action-sidebar">
+                            <div class="action-item"><span class="icon">❤️</span><span class="count">4,200</span></div>
+                            <div class="action-item"><span class="icon">💬</span><span class="count">31</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+		<!-- VIDEO CONTAINER SLOT 5 -->
+            <div class="reel-slide" data-id="Video_05">
+                <video class="reel-video" loop playsinline src="reelSample5.mp4"></video>
+                <div class="instagram-ui-layer">
+                    <div class="top-header" onclick="registerAdminTap()"><span>Reels</span><span>📷</span></div>
+                    <div class="bottom-content">
+                        <div class="reel-details">
+                            <div class="user-profile"><div class="avatar"></div><span class="username">user_gamma</span></div>
+                            <p class="caption">This is video entry number three. Customise this caption freely.</p>
+                        </div>
+                        <div class="action-sidebar">
+                            <div class="action-item"><span class="icon">❤️</span><span class="count">4,200</span></div>
+                            <div class="action-item"><span class="icon">💬</span><span class="count">31</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script>
+        let telemetry = { sessionStart: 0, scrolls: 0, videoTime: {}, logs: [] };
+        let currentActiveReelId = null;
+        let lastTimestamp = 0;
+        let adminTapCount = 0;
+        let adminTapTimeout;
+
+        function logEvent(msg) {
+            const timestamp = ((Date.now() - telemetry.sessionStart) / 1000).toFixed(1);
+            const entry = `[${timestamp}s] ${msg}`;
+            telemetry.logs.push(entry);
+        }
+
+        function updateActiveVideoTimer() {
+            if (!currentActiveReelId) return;
+            const now = Date.now();
+            const elapsed = now - lastTimestamp;
+            if (!telemetry.videoTime[currentActiveReelId]) telemetry.videoTime[currentActiveReelId] = 0;
+            telemetry.videoTime[currentActiveReelId] += elapsed;
+            lastTimestamp = now;
+        }
+
+        function initializeExperiment() {
+            document.getElementById('startModal').style.display = 'none';
+            telemetry.sessionStart = Date.now();
+            lastTimestamp = Date.now();
+            logEvent("Session started.");
+
+            document.getElementById('reelsFeed').addEventListener('scroll', () => {
+                if(!window.scrollThrottle) {
+                    window.scrollThrottle = setTimeout(() => {
+                        telemetry.scrolls++;
+                        logEvent("User scrolled.");
+                        window.scrollThrottle = null;
+                    }, 400);
+                }
+            });
+            setupScrollObservationEngine();
+        }
+
+        function setupScrollObservationEngine() {
+            const feed = document.getElementById('reelsFeed');
+            const slides = document.querySelectorAll('.reel-slide');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const video = entry.target.querySelector('.reel-video');
+                    const reelId = entry.target.getAttribute('data-id');
+
+                    if (entry.isIntersecting) {
+                        updateActiveVideoTimer();
+                        currentActiveReelId = reelId;
+                        lastTimestamp = Date.now();
+                        logEvent(`Viewing: ${reelId}`);
+                        if (video) video.play().catch(e => {});
+                    } else {
+                        if (currentActiveReelId === reelId) {
+                            updateActiveVideoTimer();
+                            currentActiveReelId = null;
+                        }
+                        if (video) {
+                            video.pause();
+                            video.currentTime = 0;
+                        }
+                    }
+                });
+            }, { root: feed, threshold: 0.6 });
+
+            slides.forEach(slide => observer.observe(slide));
+        }
+
+        function registerAdminTap() {
+            adminTapCount++;
+            clearTimeout(adminTapTimeout);
+            if (adminTapCount === 3) { toggleAdminPanel(); adminTapCount = 0; }
+            adminTapTimeout = setTimeout(() => { adminTapCount = 0; }, 800);
+        }
+
+        function toggleAdminPanel() {
+            updateActiveVideoTimer();
+            const panel = document.getElementById('adminPanel');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+            } else {
+                panel.style.display = 'block';
+                renderDashboardMetrics();
+            }
+        }
+
+        function renderDashboardMetrics() {
+            const totalSecs = ((Date.now() - telemetry.sessionStart) / 1000).toFixed(1);
+            document.getElementById('totalSessionTime').innerText = `${totalSecs}s`;
+            document.getElementById('totalScrolls').innerText = telemetry.scrolls;
+            const breakdownBox = document.getElementById('videoBreakdown');
+            breakdownBox.innerHTML = '';
+            for (let id in telemetry.videoTime) {
+                const itemSeconds = (telemetry.videoTime[id] / 1000).toFixed(1);
+                breakdownBox.innerHTML += `<div>🔹 <strong>${id}:</strong> ${itemSeconds}s</div>`;
+            }
+            document.getElementById('auditTrail').innerHTML = telemetry.logs.slice().reverse().join('<br>');
+        }
+
+        function clearCollectedData() {
+            telemetry = { sessionStart: Date.now(), scrolls: 0, videoTime: {}, logs: ["Logs reset."] };
+            lastTimestamp = Date.now();
+            renderDashboardMetrics();
+        }
+    </script>
+</body>
+</html>
